@@ -63,5 +63,5 @@ graph TD;
     N-->O[Five-gene panel]:::output2;
     N-->P[IHC candidates]:::output2;
     K-->Q[05_IsoformSwitchAnalyzeR]:::method;
-    Q-->[pairedGSEA]:::method;
+    Q-->R[pairedGSEA]:::method;
 ```
