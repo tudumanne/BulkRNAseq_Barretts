@@ -51,7 +51,7 @@ counts1 = counts_NDBE %>% inner_join(counts_LGD, by = "gene_id")
 counts2 = counts1 %>% inner_join(counts_HGD, by = "gene_id")
 counts3 = counts2 %>% inner_join(counts_EAC, by = "gene_id")
 counts4 = counts3 %>% inner_join(counts_all, by = "gene_id")
-counts_summary = counts %>% inner_join(counts_dys, by = "gene_id")
+counts_summary = counts4 %>% inner_join(counts_dys, by = "gene_id")
 
 write.csv(counts_summary, "counts_summary.csv")
 save(counts_summary, file="counts_summary.RData")

@@ -54,25 +54,33 @@ graph TD;
 
 #### (1) Quality check of raw fastq files and summary HTML report - FastQC/MultiQC
 ```console
-fastqc -o /rnaseq/fastqc_rawreads --nogroup --dir fastqc --format -t 8 /raw_data/rnaseq/*.fastq.gz
-multiqc fastqc/
+fastqc ${FASTQ}/*.fastq.gz \
+--outdir ${FASTQC} \
+--nogroup \
+--format fastq \
+-t ${THREADS} 
+
+multiqc ${FASTQC} \
+-o ${MULTIQC} 
 ```
 
 #### (2) FASTQ read alignment and count summarization - STAR (parameters defined in Genomic Data Commons mRNA Analysis Pipeline)
 ```console
 # STAR Genome Index
-STAR --runMode genomeGenerate --genomeDir /rnaseq/reference/index \
---genomeFastaFiles /rnaseq/reference/GRCh38.primary_assembly.genome.fa \
---sjdbOverhang 100 --sjdbGTFfile /rnaseq/reference/gencode.v36.primary_assembly.annotation.gtf \
---runThreadN 8
+STAR --runMode genomeGenerate \
+--genomeDir ${STAR_INDEX} \
+--genomeFastaFiles ${GENOME} \
+--sjdbOverhang 100 \
+--sjdbGTFfile ${GTF} \
+--runThreadN ${THREADS}
 
 module load star
 # STAR Alignment
 # STAR v2
-for i in /rnaseq/*_R1.fastq.gz;
+for i in ${FASTQ}/*_R1.fastq.gz;
   do name=$(basename ${i} _R1.fastq.gz); 
-    STAR --readFilesIn /rnaseq/${name}_R1.fastq.gz /rnaseq/${name}_R2.fastq.gz \
-    --genomeDir /rnaseq/reference/index --readFilesCommand zcat --outFileNamePrefix ${name}-untrimmed --runThreadN 16 --twopassMode Basic \
+    STAR --readFilesIn ${FASTQ}/${name}_R1.fastq.gz ${FASTQ}/${name}_R2.fastq.gz \
+    --genomeDir ${STAR_INDEX} --readFilesCommand zcat --outFileNamePrefix ${STAR}/${name} --runThreadN ${THREADS} --twopassMode Basic \
     --outFilterMultimapNmax 20 --alignSJoverhangMin 8 --alignSJDBoverhangMin 1 --outFilterMismatchNmax 999 --outFilterMismatchNoverLmax 0.1 \
     --alignIntronMin 20 --alignIntronMax 1000000 --alignMatesGapMax 1000000 --outFilterType BySJout --outFilterScoreMinOverLread 0.33 \
     --outFilterMatchNminOverLread 0.33 --limitSjdbInsertNsj 1200000 --outSAMstrandField intronMotif --outFilterIntronMotifs None \
@@ -84,10 +92,10 @@ for i in /rnaseq/*_R1.fastq.gz;
 
 #### (3) Transcripts Per Million (TPM) counts via Salmon
 ```console
-for i in /naseq/*_R1.fastq.gz;
+for i in ${FASTQ}/*_R1.fastq.gz;
   do name=$(basename ${i} _R1.fastq.gz); 
-    salmon quant -i /rnaseq/reference/salmon/salmon_transcript_index -l A -1 /rnaseq/${name}_R1.fastq.gz -2 /rnaseq/${name}_R2.fastq.gz \
-    -p 16 --validateMappings -g /rnaseq/reference/salmon/geneid_list -o /rnaseq/outputs/salmon/salmon_counts/${name}_quant;
+    salmon quant -i ${SALMON_INDEX} -l A -1 ${FASTQ}/${name}_R1.fastq.gz -2 ${FASTQ}/${name}_R2.fastq.gz \
+    -p ${THREADS} --validateMappings -g ${GENE_ID_LIST} -o ${SALMON}/${name}_quant;
   done
 ```
 

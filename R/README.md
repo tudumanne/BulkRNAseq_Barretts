@@ -15,6 +15,8 @@ The following packages were used alongside standard libraries.
 | pROC | v1.19.0.1 |
 | glmnet | v5.0 |
 | xgboost | v3.2.1.1|
+| IsoformSwitchAnalyzeR | v2.12.0 |
+| pairedGSEA | v1.12.1 |
 
 The scripts were executed in the order indicated by the file name structure. 
 
@@ -51,13 +53,15 @@ graph TD;
     F-->G;
     G-->H[DEG lists - adjusted model]:::output1;
     C-->I[04_clusterProfiler]:::method;
-    C-->J[05_decoupleR]:::method;
-    K[TPM counts]:::input-->L[06_Biomarker filtering]:::method;
+    C-->J[06_decoupleR]:::method;
+    K[TPM counts]:::input-->L[07_Biomarker filtering]:::method;
     D-->L;
     C-->L;
     H-->L;
     L-->M[Shortlisted biomarkers]:::output1;
-    M-->N[07_ML ranking]:::method;
+    M-->N[08_ML ranking]:::method;
     N-->O[Five-gene panel]:::output2;
     N-->P[IHC candidates]:::output2;
+    K-->Q[05_IsoformSwitchAnalyzeR]:::method;
+    Q-->[pairedGSEA]:::method;
 ```

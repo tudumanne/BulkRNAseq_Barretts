@@ -7,7 +7,7 @@
 #SBATCH --account=X
 #SBATCH --output=../logs/salmon_%j.out
 
-module load STAR
+module load salmon
 
 source ../config.sh
 

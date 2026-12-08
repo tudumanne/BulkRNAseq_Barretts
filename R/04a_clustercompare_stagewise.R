@@ -13,6 +13,9 @@ library(ggnewscale)
 library(DOSE)
 library(ReactomePA)
 
+#any fixed seed
+seed <- 74 
+
 file_names <- c("NDBE_vs_NSq_allgenes.csv", "LGD_vs_NDBE_allgenes.csv", "HGD_vs_LGD_allgenes.csv", "EAC_vs_HGD_allgenes.csv")
 list_names  <- c("nsq_ndbe_list", "lgd_ndbe_list", "hgd_lgd_list", "eac_hgd_list")
 

@@ -1,8 +1,10 @@
-#Supplementary figure S2C
-#This script contains the R code used to run ORA analysis of GO terms (Biological Processes)
+#Supplementary figures S2C and S2D
+#This script contains the R code used to run ORA analysis of MSigDB (C8 cell type signatures) and KEGG pathways.
 #Input files: 
 #DEG lists containing significant results (all disease stages vs NSq, |log2FC|>1 and adj.p<0.05) 
 #and a list of all genes as the universe
+
+#ORA is deterministic, so no seed is needed.
 
 #References:
 #https://yulab-smu.top/biomedical-knowledge-mining-book/
@@ -11,9 +13,7 @@
 library(clusterProfiler)
 library(enrichplot)
 library(org.Hs.eg.db)
-library(ggnewscale)
-library(DOSE)
-library(ReactomePA)
+library(msigdbr)
 
 #read in gene list 
 data1 = read.csv("all_vs_NSq_up_sig.csv", header = TRUE)
@@ -35,18 +35,80 @@ geneClusters <- list(
   all_down = gene_list2
 )
 
-#run ORA
-cc_ora <- compareCluster(
-  geneCluster  = geneClusters,
-  fun          = "enrichGO",
-  universe=gene_list,
-  ont ="BP", 
-  keyType = "ENSEMBL", 
-  pvalueCutoff = 0.05,
-  OrgDb = organism, 
-  pAdjustMethod = "none"
+#retrieve C8 gene sets
+c8_df <- msigdbr(
+  species = "Homo sapiens",
+  collection = "C8"
 )
 
-head(as.data.frame(cc_ora))
+c8_t2g <- unique(as.data.frame(
+  c8_df[!is.na(c8_df$ensembl_gene) & c8_df$ensembl_gene != "",
+        c("gs_name", "ensembl_gene")]
+))
+
+#run ORA for C8 signature
+cc_c8 <- compareCluster(
+  geneCluster   = geneClusters,
+  fun           = "enricher",
+  universe       = gene_list,
+  TERM2GENE      = c8_t2g,
+  pvalueCutoff   = 0.05,
+  pAdjustMethod  = "none",
+  minGSSize      = 10,
+  maxGSSize      = 500
+)
+
+head(as.data.frame(cc_c8))
+
+#export as csv
+write.csv(
+  as.data.frame(cc_c8),
+  "ORA_C8_results.csv"
+)
+
 #dotplot
-dotplot(cc_ora, showCategory = 10) #+ facet_grid(.~ Cluster)
+dotplot(cc_c8, showCategory = 10)
+
+ggsave("ORA_C8_dotplot.pdf", width = 10, height = 8)
+
+#convert Ensembl IDs to Entrez IDs
+to_entrez <- function(ids) {
+  map <- bitr(
+    unique(ids),
+    fromType = "ENSEMBL",
+    toType = "ENTREZID",
+    OrgDb = organism
+  )
+  map <- map[!duplicated(map$ENSEMBL), ]
+  unique(map$ENTREZID)
+}
+
+geneClusters_entrez <- lapply(geneClusters, to_entrez)
+universe_entrez <- to_entrez(gene_list)
+
+#run KEGG ORA
+cc_kegg <- compareCluster(
+  geneCluster   = geneClusters_entrez,
+  fun           = "enrichKEGG",
+  universe       = universe_entrez,
+  organism       = "hsa",
+  keyType        = "ncbi-geneid",
+  pvalueCutoff   = 0.05,
+  pAdjustMethod  = "none",
+  minGSSize      = 10,
+  maxGSSize      = 500
+)
+
+head(as.data.frame(cc_kegg))
+
+#export as csv
+write.csv(
+  as.data.frame(cc_kegg),
+  "ORA_KEGG_results.csv"
+)
+
+#dotplot
+dotplot(cc_kegg, showCategory = 10)
+
+ggsave("ORA_KEGG_dotplot.pdf", width = 7, height = 8)
+

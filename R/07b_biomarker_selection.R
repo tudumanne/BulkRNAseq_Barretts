@@ -77,7 +77,7 @@ for (comp in comparisons) {
         all_of(Y_avg_counts),
         all_of(X_avg_counts)
       ),
-      by = "gene_name"
+      by = "gene_id"
     )
   
   #rename above selected columns to standard names
