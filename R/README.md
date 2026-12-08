@@ -53,7 +53,7 @@ graph TD;
     F-->G;
     G-->H[DEG lists - adjusted model]:::output1;
     C-->I[04_clusterProfiler]:::method;
-    C-->J[06_decoupleR]:::method;
+    C-->J[05_decoupleR]:::method;
     K[TPM counts]:::input-->L[07_Biomarker filtering]:::method;
     D-->L;
     C-->L;
@@ -62,6 +62,6 @@ graph TD;
     M-->N[08_ML ranking]:::method;
     N-->O[Five-gene panel]:::output2;
     N-->P[IHC candidates]:::output2;
-    K-->Q[05_IsoformSwitchAnalyzeR]:::method;
+    K-->Q[06_IsoformSwitchAnalyzeR]:::method;
     Q-->R[pairedGSEA]:::method;
 ```
